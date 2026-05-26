@@ -10,10 +10,8 @@ import {
 import { showToast, formatTimeShort } from '@/lib/utils';
 
 export default function BarangPage() {
-  const [items, setItems] = useState<Barang[]>([]);
   const [filteredItems, setFilteredItems] = useState<Barang[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searching, setSearching] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'' | 'ADA' | 'KELUAR'>('');
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -30,7 +28,6 @@ export default function BarangPage() {
       if (statusFilter) params.status = statusFilter;
 
       const response: BarangResponse = await getBarang(params);
-      setItems(response.items);
       setFilteredItems(response.items);
     } catch (error) {
       console.error('Failed to fetch barang:', error);
@@ -113,12 +110,12 @@ export default function BarangPage() {
             placeholder="Cari nama, UID, atau kategori..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="input-field flex-1"
+            className="flex-1 input-field"
           />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="input-field w-40"
+            className="w-40 input-field"
           >
             <option value="">Semua Status</option>
             <option value="ADA">ADA</option>
@@ -135,14 +132,14 @@ export default function BarangPage() {
       </section>
 
       {/* Table */}
-      <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-5 py-4">
+      <section className="bg-white border shadow-sm rounded-3xl border-slate-200">
+        <div className="px-5 py-4 border-b border-slate-100">
           <h3 className="text-lg font-semibold text-slate-900">Daftar Barang</h3>
           <p className="text-sm text-slate-500">Klik simpan untuk memperbarui nama atau kategori.</p>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-400">
+            <thead className="text-xs tracking-wide text-left uppercase bg-slate-50 text-slate-400">
               <tr>
                 <th className="px-4 py-3">UID</th>
                 <th className="px-4 py-3">Nama Barang</th>
@@ -155,13 +152,13 @@ export default function BarangPage() {
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-sm text-slate-400">
+                  <td colSpan={6} className="px-4 py-6 text-sm text-center text-slate-400">
                     Loading...
                   </td>
                 </tr>
               ) : filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-sm text-slate-400">
+                  <td colSpan={6} className="px-4 py-6 text-sm text-center text-slate-400">
                     Belum ada data barang
                   </td>
                 </tr>
@@ -180,7 +177,7 @@ export default function BarangPage() {
                               nama_barang: e.target.value,
                             })
                           }
-                          className="input-field w-full"
+                          className="w-full input-field"
                         />
                       ) : (
                         <span>{item.nama_barang}</span>
@@ -197,7 +194,7 @@ export default function BarangPage() {
                               kategori: e.target.value || null,
                             })
                           }
-                          className="input-field w-full"
+                          className="w-full input-field"
                         />
                       ) : (
                         <span className="text-slate-600">
@@ -211,7 +208,7 @@ export default function BarangPage() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       {editingId === item.id ? (
-                        <div className="flex gap-2 justify-end">
+                        <div className="flex justify-end gap-2">
                           <button
                             onClick={() => handleSave(item.id)}
                             disabled={loading}
