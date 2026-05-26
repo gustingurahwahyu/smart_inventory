@@ -1,0 +1,146 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                      🚀 SMART INVENTORY - QUICK START                       ║
+║                        From Laravel to Next.js + Supabase                   ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📋 QUICK SETUP (5 MINUTES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1️⃣  INSTALL DEPENDENCIES
+   $ npm install
+
+2️⃣  CREATE SUPABASE PROJECT
+   • Go to https://supabase.com
+   • Sign up & create new project
+   • Copy Project URL & Anon Key
+
+3️⃣  SETUP DATABASE
+   • Open SQL Editor in Supabase
+   • Copy-paste SUPABASE_SCHEMA.sql
+   • Run query
+
+4️⃣  UPDATE .env.local
+   NEXT_PUBLIC_SUPABASE_URL=your_url_here
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_key_here
+
+5️⃣  RUN DEV SERVER
+   $ npm run dev
+   → Open http://localhost:3000
+
+✅ DONE! Register or login to use the app.
+
+
+📚 FILES TO READ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• README.md              → Complete project documentation
+• SETUP_GUIDE.md         → Detailed setup instructions
+• MIGRATION_SUMMARY.md   → Laravel → Next.js mapping
+• SUPABASE_SCHEMA.sql    → Database schema
+
+
+🗂️  PROJECT STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+src/app/(auth)/          Pages: login, register
+src/app/(dashboard)/     Pages: dashboard, barang, scan, log, profile
+src/lib/                 API functions & utilities
+src/hooks/               useAuth hook & context
+src/app/globals.css      Tailwind + custom styles
+
+
+🌐 PAGES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/login          Authentication
+/register       New account
+/dashboard      Stats & real-time data
+/barang         Inventory management
+/scan           RFID scanning
+/log            Activity history
+/profile        User account
+
+
+🔑 DEFAULT CREDENTIALS (demo)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Email:    demo@example.com
+Password: demo123456
+
+(Create in Supabase Auth → Users menu)
+
+
+🚀 DEPLOYMENT TO VERCEL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+$ git init
+$ git add .
+$ git commit -m "Initial commit"
+$ git push origin main
+
+Then:
+1. Go to https://vercel.com/new
+2. Import from GitHub
+3. Add environment variables
+4. Deploy!
+
+
+🛠️  USEFUL COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+npm run dev        Development server
+npm run build      Build for production
+npm start          Production server
+npm run lint       ESLint check
+
+
+🐛 TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ "Cannot find module..."
+✅ $ npm install && npm run dev
+
+❌ "NEXT_PUBLIC_SUPABASE_URL is undefined"
+✅ Check .env.local file exists and has correct values
+
+❌ "Database connection failed"
+✅ Verify Supabase URL and API key in .env.local
+
+❌ "Authentication failed"
+✅ Check user exists in Supabase Auth → Users
+
+
+📖 DOCUMENTATION LINKS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Next.js:      https://nextjs.org/docs
+React:        https://react.dev
+Supabase:     https://supabase.com/docs
+Tailwind:     https://tailwindcss.com/docs
+
+
+🎉 WHAT'S NEW IN THIS VERSION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ Converted from Laravel to Next.js
+✨ Database migrated to Supabase (PostgreSQL)
+✨ Built with React 18 + TypeScript
+✨ Same UI/UX as original (Tailwind CSS)
+✨ Real-time updates every 3 seconds
+✨ Better performance & scalability
+✨ Ready to deploy on Vercel
+
+
+❓ NEED HELP?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Check README.md & SETUP_GUIDE.md
+2. Google the error message
+3. Check Supabase documentation
+4. Ask on Stack Overflow or community forums
+
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                   Ready to build something awesome? 🚀                     ║
+║                         Happy coding! 💻                                   ║
+╚════════════════════════════════════════════════════════════════════════════╝

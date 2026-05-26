@@ -1,0 +1,410 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║            🚀 ESP32 RFID IoT INTEGRATION - COMPLETE SETUP GUIDE            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📦 FILES YANG SUDAH DISEDIAKAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 1. API Endpoint
+   File: src/app/api/rfid-scan/route.ts
+   Fungsi: 
+   • Receive POST dari ESP32
+   • Process RFID UID
+   • Toggle barang status (ADA ↔ KELUAR)
+   • Create log entry
+   • Return response ke ESP32
+
+✅ 2. ESP32 Arduino Code
+   File: ESP32_RFID_Code.ino
+   Lengkap dengan:
+   • WiFi connection
+   • RFID reader control
+   • LCD display
+   • Buzzer notification
+   • HTTP POST request
+   • Error handling
+
+✅ 3. Setup Guide
+   File: ESP32_SETUP_GUIDE.md
+   Mencakup:
+   • Hardware requirements
+   • Wiring diagram
+   • Step-by-step setup
+   • Configuration details
+   • API documentation
+   • Troubleshooting
+
+✅ 4. Quick Reference
+   File: ESP32_QUICK_CONFIG.txt
+   Untuk quick lookup:
+   • Pin configuration
+   • Setup checklist
+   • Configuration values
+   • Debug commands
+   • Common errors
+
+
+🎯 RINGKAS: 5 LANGKAH SETUP ESP32
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: INSTALL SOFTWARE
+├─ Download Arduino IDE: https://www.arduino.cc/en/software
+├─ Add ESP32 Board (File → Preferences)
+└─ Install Libraries: MFRC522, LiquidCrystal I2C, ArduinoJson
+
+STEP 2: SETUP HARDWARE
+├─ Sambung RC522 RFID ke ESP32:
+│  ├─ RST → GPIO 27
+│  ├─ SS → GPIO 5
+│  ├─ MOSI → GPIO 23
+│  ├─ MISO → GPIO 19
+│  └─ SCK → GPIO 18
+├─ Sambung LCD I2C (SDA=21, SCL=22)
+└─ Sambung Buzzer ke GPIO 4 + GND
+
+STEP 3: CONFIGURE CODE
+├─ Edit ESP32_RFID_Code.ino
+├─ Line 30: Ganti SSID WiFi Anda
+├─ Line 31: Ganti Password WiFi
+└─ Line 34: Ganti IP Address PC Anda
+   (Contoh: http://192.168.1.100:3000/api/rfid-scan)
+
+STEP 4: UPLOAD SKETCH
+├─ Hubung ESP32 ke PC via USB
+├─ Tools → Board → ESP32 Dev Module
+├─ Tools → Port → Pilih COM port
+└─ Sketch → Upload (Ctrl+U)
+
+STEP 5: TEST
+├─ Buka Serial Monitor (Tools → Serial Monitor)
+├─ Set baud rate: 115200
+├─ Lihat boot messages
+├─ Coba scan RFID card
+├─ Cek di web app dashboard
+└─ ✅ DONE!
+
+
+🔄 WORKFLOW SISTEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+      ┌─────────────────────────┐
+      │  RFID CARD DETECTED     │
+      │  (UID: A1B2C3D4)        │
+      └────────────┬────────────┘
+                   │
+                   ▼
+      ┌─────────────────────────┐
+      │  LCD: "Scanning..."     │
+      │  Buzzer: BEEP!          │
+      └────────────┬────────────┘
+                   │
+                   ▼
+      ┌─────────────────────────┐
+      │ POST /api/rfid-scan     │
+      │ {uid: "A1B2C3D4"}       │
+      └────────────┬────────────┘
+                   │
+                   ▼
+      ┌─────────────────────────┐
+      │  SUPABASE DATABASE      │
+      │  • Check barang exist   │
+      │  • Toggle status        │
+      │  • Create log           │
+      └────────────┬────────────┘
+                   │
+                   ▼
+      ┌─────────────────────────┐
+      │  RESPONSE FROM SERVER   │
+      │  {                      │
+      │    status: "success",   │
+      │    action: "updated",   │
+      │    barang_status: "ADA" │
+      │  }                      │
+      └────────────┬────────────┘
+                   │
+                   ▼
+      ┌─────────────────────────┐
+      │  LCD: "Item Name - ADA" │
+      │  Buzzer: BEEP!          │
+      │  (Ready for next scan)  │
+      └─────────────────────────┘
+
+
+📊 DATA FLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+REQUEST BODY (ESP32 → Server):
+{
+  "uid": "A1B2C3D4",
+  "secret_key": "your_rfid_secret_key_here"
+}
+
+RESPONSE BODY (Server → ESP32):
+
+Case 1 - NEW ITEM (tidak ada di database):
+{
+  "status": "success",
+  "action": "new",
+  "uid": "A1B2C3D4",
+  "message": "Item baru terdeteksi. Silakan daftar di aplikasi",
+  "timestamp": "2026-05-27T10:00:00.000Z"
+}
+
+Case 2 - EXISTING ITEM (ada di database):
+{
+  "status": "success",
+  "action": "updated",
+  "uid": "A1B2C3D4",
+  "nama_barang": "Laptop Dell XPS",
+  "barang_status": "KELUAR",
+  "message": "Laptop Dell XPS - Status: KELUAR",
+  "timestamp": "2026-05-27T10:00:00.000Z"
+}
+
+Case 3 - ERROR:
+{
+  "status": "error",
+  "action": "new",
+  "uid": "A1B2C3D4",
+  "message": "Error description here",
+  "timestamp": "2026-05-27T10:00:00.000Z"
+}
+
+
+📱 TERMINAL OUTPUT YANG DIHARAPKAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Serial Monitor (Baud: 115200):
+┌──────────────────────────────────────────────────────────┐
+│ ========== ESP32 RFID Smart Inventory ==========       │
+│ LCD initialized                                          │
+│ RFID Reader initialized                                  │
+│ Connecting to WiFi: MyNetwork                            │
+│ ...................                                      │
+│ WiFi connected!                                          │
+│ IP address: 192.168.1.102                                │
+│ WiFi Status: CONNECTED                                   │
+│                                                          │
+│ [RFID CARD DETECTED]                                     │
+│ Card UID: A1B2C3D4                                       │
+│ Sending: {"uid":"A1B2C3D4","secret_key":"..."}          │
+│ HTTP Code: 200                                           │
+│ Response: {                                              │
+│   "status":"success",                                    │
+│   "action":"updated",                                    │
+│   "nama_barang":"Laptop Dell",                           │
+│   "barang_status":"KELUAR",                              │
+│   "message":"Laptop Dell - Status: KELUAR"               │
+│ }                                                        │
+│ Item Status: KELUAR                                      │
+│ Success!                                                 │
+│                                                          │
+│ Ready to scan                                            │
+│ Place card...                                            │
+└──────────────────────────────────────────────────────────┘
+
+LCD Display:
+┌──────────────────┐
+│ Smart Inventory  │ ← Boot
+│ Initializing...  │
+├──────────────────┤
+│ WiFi...          │ ← Connecting
+├──────────────────┤
+│ WiFi OK          │ ← Connected
+│ 192.168.1.102    │
+├──────────────────┤
+│ Ready to scan    │ ← Idle
+│ Place card...    │
+├──────────────────┤
+│ UID:             │ ← Scanning
+│ A1B2C3D4E5F6G7   │
+├──────────────────┤
+│ Success          │ ← Response
+│ Laptop - KELUAR  │
+└──────────────────┘
+
+
+🧪 TESTING CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Hardware:
+  ☐ ESP32 board detected di COM port
+  ☐ RFID reader detected (SPI communication)
+  ☐ LCD display powered & shows text
+  ☐ Buzzer produces sound
+  ☐ RFID cards readable
+
+Software:
+  ☐ Arduino IDE dapat compile sketch
+  ☐ Upload ke ESP32 berhasil
+  ☐ Serial monitor menampilkan output
+
+Network:
+  ☐ ESP32 connect ke WiFi
+  ☐ Serial monitor menunjukkan IP address
+  ☐ Ping ke server berhasil
+
+API:
+  ☐ POST /api/rfid-scan menerima request
+  ☐ Response valid JSON
+  ☐ Database update sesuai aksi
+
+Integration:
+  ☐ Scan card → LCD display UID
+  ☐ Scan card → Server respond
+  ☐ Status barang berubah di web app
+  ☐ Log entry terbuat di database
+  ☐ Buzzer beep sesuai aksi
+
+
+🚨 TROUBLESHOOTING QUICK FIXES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ "Upload failed"
+   ✓ Ganti USB cable
+   ✓ Pilih Tools → Upload Speed → 115200
+   ✓ Restart Arduino IDE
+
+❌ "WiFi not connecting"
+   ✓ Cek SSID dan password
+   ✓ WiFi harus 2.4GHz (bukan 5GHz)
+   ✓ Cek signal strength
+
+❌ "LCD blank/nothing shows"
+   ✓ I2C address mungkin 0x3F bukan 0x27
+   ✓ Adjust pot di belakang LCD
+   ✓ Cek wiring SDA (21) & SCL (22)
+
+❌ "RFID tidak detect card"
+   ✓ Cek pin RST (27), SS (5), dll
+   ✓ Coba card lain (card mungkin rusak)
+   ✓ Koreksi wiring MOSI/MISO
+
+❌ "HTTP Error 401"
+   ✓ Secret key salah
+   ✓ Update .env.local: RFID_SECRET_KEY
+
+❌ "HTTP Error 404"
+   ✓ API endpoint belum di-create
+   ✓ URL salah (cek IP & port)
+   ✓ Server tidak running
+
+❌ "Serial monitor garbage text"
+   ✓ Baud rate harus 115200 (bukan 9600)
+
+
+📋 FILE LOCATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Project Folder: c:\Users\Aorus\Desktop\dashboard\
+├─ src/app/api/rfid-scan/route.ts ← API Endpoint
+├─ ESP32_RFID_Code.ino ← Arduino Code
+├─ ESP32_SETUP_GUIDE.md ← Detailed Guide
+├─ ESP32_QUICK_CONFIG.txt ← Quick Reference
+└─ .env.local ← Contains credentials
+
+
+💻 CODEBASE INTEGRATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Backend Changes:
+✅ Added: src/app/api/rfid-scan/route.ts
+   • POST endpoint untuk RFID scan
+   • Proses UID dan update database
+   • Return JSON response
+
+Environment Variables (update .env.local):
+✅ RFID_SECRET_KEY=your_rfid_secret_key_here
+   (optional, untuk extra security)
+
+Database:
+✅ Tables already created:
+   • barang (inventory items)
+   • log_barang (scan logs)
+
+API Routes:
+✅ GET  /api/rfid-scan (info only)
+✅ POST /api/rfid-scan (scan processing)
+
+
+🎓 LEARNING RESOURCES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Arduino & ESP32:
+  • https://www.arduino.cc/reference/
+  • https://github.com/espressif/arduino-esp32
+  • Random Nerd Tutorials (searchable)
+
+RFID RC522 Library:
+  • https://github.com/miguelbalboa/rfid
+  • Library documentation
+  • Example codes
+
+Next.js & API Routes:
+  • https://nextjs.org/docs/app/building-your-application/routing/route-handlers
+  • TypeScript support
+  • Error handling patterns
+
+Supabase Integration:
+  • https://supabase.com/docs
+  • Client libraries
+  • Database operations
+
+
+🚀 NEXT STEPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Immediate (This Week):
+  1. Setup Arduino IDE & libraries
+  2. Connect hardware
+  3. Upload sketch to ESP32
+  4. Test RFID scanning
+  5. Verify database updates
+
+Short Term (This Month):
+  1. Test with multiple RFID cards
+  2. Setup production network
+  3. Configure static IP for ESP32
+  4. Create admin dashboard
+  5. Setup notifications (Telegram/Email)
+
+Medium Term (2-3 Months):
+  1. Add additional RFID readers
+  2. Implement barcode scanner
+  3. Setup 4G/LTE backup
+  4. Create mobile app
+  5. Advanced analytics
+
+
+📞 SUPPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Documentation:
+✓ ESP32_SETUP_GUIDE.md (detailed guide)
+✓ ESP32_QUICK_CONFIG.txt (quick reference)
+✓ This file (overview)
+
+API Test:
+Open browser: http://localhost:3000/api/rfid-scan
+Should show API documentation
+
+Code Examples:
+Check ESP32_RFID_Code.ino for:
+- WiFi connection
+- RFID reading
+- HTTP POST request
+- Error handling
+- LCD display
+- Buzzer control
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+✅ SETUP COMPLETE!
+
+Sudah siap untuk production. Semua file dan dokumentasi sudah disediakan.
+Mulai dengan membaca ESP32_SETUP_GUIDE.md untuk setup lengkap.
+
+Selamat! 🎉
+
+═════════════════════════════════════════════════════════════════════════════

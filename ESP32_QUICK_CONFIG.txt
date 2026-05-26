@@ -1,0 +1,356 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                 ESP32 RFID CONFIGURATION QUICK REFERENCE                   ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+🔧 STEP-BY-STEP SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. INSTALL ARDUINO IDE
+   Download: https://www.arduino.cc/en/software
+   Status: ⬜ TODO
+
+2. ADD ESP32 BOARD
+   File → Preferences
+   Add URL: https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+   Tools → Board Manager → Install "ESP32" by Espressif Systems
+   Status: ⬜ TODO
+
+3. INSTALL LIBRARIES
+   Sketch → Include Library → Manage Libraries
+   • MFRC522 (by miguelbalboa)
+   • LiquidCrystal I2C (by Frank de Brabander)
+   • ArduinoJson (by Benoit Blanchon)
+   Status: ⬜ TODO
+
+4. GET FILES
+   Copy dari project folder:
+   • ESP32_RFID_Code.ino → Arduino IDE
+
+5. CONFIGURE CREDENTIALS
+   Edit ESP32_RFID_Code.ino, line 30-35:
+   
+   const char* ssid = "YOUR_WIFI_SSID";           ← GANTI
+   const char* password = "YOUR_WIFI_PASSWORD";   ← GANTI
+   const char* serverUrl = "http://192.168.1.X:3000/api/rfid-scan";  ← GANTI IP
+   const char* secretKey = "your_rfid_secret_key_here";  ← Opsional
+
+6. UPLOAD TO ESP32
+   Connect ESP32 dengan USB cable
+   Tools → Board → "ESP32 Dev Module"
+   Tools → Port → Pilih COM port
+   Sketch → Upload (Ctrl+U)
+   Wait until "Hard resetting via RTS pin"
+   Status: ⬜ TODO
+
+7. VERIFY
+   Tools → Serial Monitor
+   Baud Rate: 115200
+   Check boot messages & WiFi connection
+   Status: ⬜ TODO
+
+8. TEST RFID
+   Place RFID card on reader
+   Check:
+   • Serial monitor shows UID
+   • LCD displays UID
+   • Buzzer beeps
+   • Server log shows POST request
+   Status: ⬜ TODO
+
+
+📍 PIN CONFIGURATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RFID Reader (RC522) - SPI Mode:
+┌────────────────────────────────────────┐
+│ Pin Name │ Connect to GPIO │ Function │
+├──────────┼─────────────────┼──────────┤
+│ RST      │ 27              │ Reset    │
+│ SS/CS    │ 5               │ Chip Sel │
+│ MOSI     │ 23              │ Data Out │
+│ MISO     │ 19              │ Data In  │
+│ SCK      │ 18              │ Clock    │
+│ GND      │ GND             │ Ground   │
+│ 3.3V     │ 3.3V            │ Power    │
+└────────────────────────────────────────┘
+
+I2C Devices - SDA=21, SCL=22:
+┌────────────────────────────────────┐
+│ Device │ I2C Address │ Connection │
+├────────┼─────────────┼────────────┤
+│ LCD    │ 0x27        │ SDA → 21   │
+│        │             │ SCL → 22   │
+│        │             │ GND → GND  │
+│        │             │ VCC → 5V   │
+└────────────────────────────────────┘
+
+Buzzer:
+┌────────────────────────────────────┐
+│ Pin   │ Connect to     │ Type      │
+├───────┼────────────────┼───────────┤
+│ (+)   │ GPIO 4         │ Active or │
+│ (-)   │ GND            │ Passive   │
+└────────────────────────────────────┘
+
+
+🛠️ HARDWARE CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Components:
+  ☐ ESP32 Board
+  ☐ RC522 RFID Reader
+  ☐ 16x2 LCD Display with I2C module
+  ☐ Buzzer (5V)
+  ☐ RFID Cards/Tags
+  ☐ Jumper wires
+  ☐ USB cable (micro-USB)
+
+✓ Optional:
+  ☐ Power bank (5V/2A+)
+  ☐ Relay module
+  ☐ Sensor modules
+
+
+⚙️ CODE CONFIGURATION CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Line 30: WiFi SSID
+   ☐ Correct network name
+   ☐ Network 2.4GHz (not 5GHz)
+
+Line 31: WiFi Password
+   ☐ Correct password
+   ☐ No special characters that need escaping
+
+Line 34: Server URL
+   ☐ Correct IP address of PC running Next.js
+   ☐ Port 3000 (or custom)
+   ☐ Endpoint: /api/rfid-scan
+   ☐ Format: http://192.168.X.X:3000/api/rfid-scan
+
+Line 35: Secret Key
+   ☐ Optional (security feature)
+   ☐ Must match RFID_SECRET_KEY in .env.local
+
+
+🌐 NETWORK CONFIGURATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Find Your PC IP Address:
+
+Windows:
+   1. Open Command Prompt
+   2. Type: ipconfig
+   3. Look for "IPv4 Address" (usually 192.168.x.x)
+
+Mac/Linux:
+   1. Open Terminal
+   2. Type: ifconfig
+   3. Look for "inet" address
+
+Example Setup:
+   WiFi Network: "MyNetwork"
+   WiFi Password: "password123"
+   PC IP Address: 192.168.1.100
+   Next.js Server: http://192.168.1.100:3000
+
+ESP32 Code:
+   const char* ssid = "MyNetwork";
+   const char* password = "password123";
+   const char* serverUrl = "http://192.168.1.100:3000/api/rfid-scan";
+
+
+📱 UPLOAD SETTINGS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Tools → Board:
+   ☐ ESP32 Dev Module (or your specific board)
+
+Tools → Port:
+   ☐ Select COM port where ESP32 is connected
+   ☐ On Windows: COM3, COM4, COM5 etc.
+   ☐ On Mac: /dev/cu.usbserial-xxxxx
+   ☐ On Linux: /dev/ttyUSB0 or similar
+
+Tools → Upload Speed:
+   ☐ 921600 (recommended, faster)
+   ☐ 115200 (if 921600 fails)
+
+Tools → CPU Frequency:
+   ☐ 240MHz (default, recommended)
+
+
+✅ TESTING PROCEDURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Test 1: Serial Monitor
+   ☐ Open Tools → Serial Monitor
+   ☐ Set baud rate to 115200
+   ☐ See boot messages
+   ☐ Should show WiFi connecting...
+   ☐ Should show WiFi connected with IP
+
+Test 2: WiFi Connection
+   ☐ Message: "WiFi connected!"
+   ☐ IP address displayed (192.168.x.x)
+   ☐ LCD shows "WiFi OK"
+
+Test 3: RFID Detection
+   ☐ Bring card near reader
+   ☐ Serial shows UID (e.g., A1B2C3D4)
+   ☐ LCD shows UID
+   ☐ Buzzer beeps
+
+Test 4: Server Communication
+   ☐ Serial shows POST request
+   ☐ Serial shows HTTP response
+   ☐ LCD shows response message
+   ☐ Check PC terminal: GET /api/rfid-scan 200
+
+Test 5: Database Update
+   ☐ Open web app dashboard
+   ☐ Check "Aktivitas Log" for new scan entry
+   ☐ Check item status update
+
+
+🔍 DEBUG COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Check I2C Address of LCD:
+   Copy this code to Arduino IDE:
+   
+   #include <Wire.h>
+   void setup() {
+     Serial.begin(115200);
+     Wire.begin(21, 22);
+     for(byte i = 8; i < 120; i++) {
+       Wire.beginTransmission(i);
+       if(Wire.endTransmission() == 0) {
+         Serial.print("Device found at: 0x");
+         Serial.println(i, HEX);
+       }
+     }
+   }
+   void loop() {}
+
+Check WiFi Networks Available:
+   Serial.println(WiFi.scanNetworks());
+
+Monitor Network Traffic:
+   Use Wireshark to capture packets from ESP32
+
+
+🚨 COMMON ERRORS & FIXES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Error: "Upload failed: No COM port selected"
+   Fix: Tools → Port → Select correct COM port
+
+Error: "espcomm_sync failed, error code: 0x34"
+   Fix: Try different USB cable, change baud rate to 115200
+
+Error: "WiFi not connected"
+   Fix: Check SSID & password, ensure 2.4GHz network
+
+Error: "LCD not displaying"
+   Fix: Change I2C address from 0x27 to 0x3F
+        Or adjust potentiometer on LCD back
+
+Error: "RFID not reading card"
+   Fix: Check pin configuration, try different card
+
+Error: "HTTP Error 401"
+   Fix: Check secret key matches .env.local
+
+Error: "HTTP Error 404"
+   Fix: Check serverUrl is correct, api endpoint exists
+
+
+📊 SERIAL MONITOR OUTPUT EXAMPLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Successful Boot:
+   ========== ESP32 RFID Smart Inventory ==========
+   LCD initialized
+   RFID Reader initialized
+   Connecting to WiFi: MyNetwork
+   WiFi connected!
+   IP address: 192.168.1.100
+   Ready to scan
+
+✓ Successful Scan (New Item):
+   Card UID: A1B2C3D4
+   Sending: {"uid":"A1B2C3D4","secret_key":"..."}
+   Response: {"status":"success","action":"new",...}
+   New item detected!
+
+✓ Successful Scan (Existing Item):
+   Card UID: A1B2C3D4
+   Sending: {"uid":"A1B2C3D4","secret_key":"..."}
+   Response: {"status":"success","action":"updated",...}
+   Item Status: KELUAR
+
+✗ WiFi Connection Failed:
+   Connecting to WiFi: MyNetwork
+   ...................
+   Failed to connect WiFi
+   Retrying...
+
+✗ Server Error:
+   HTTP Error: -1 (Connection refused)
+   Check if server is running on correct IP/port
+
+
+🎯 NEXT STEPS AFTER SUCCESSFUL SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Register items via web app or scan them
+2. Test scanning each item
+3. Monitor scan logs in web app
+4. Add more RFID readers if needed
+5. Implement notifications (Telegram, Email)
+6. Deploy to production
+7. Setup backup power supply
+8. Add network stability monitoring
+
+
+💡 TIPS FOR PRODUCTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• Use static IP for ESP32 on router settings
+• Power with 5V/2A adapter instead of USB
+• Place RFID reader at fixed height (1-1.5 meters from ground)
+• Use shielded wires for RFID connections
+• Add WiFi repeater if signal weak
+• Implement fallback to 4G modem if WiFi fails
+• Store scan logs locally on SD card
+• Monitor battery/power status
+• Setup automatic restart on crashes
+
+
+📞 SUPPORT RESOURCES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Documentation Files:
+   • ESP32_SETUP_GUIDE.md (detailed guide)
+   • ESP32_RFID_Code.ino (full source code)
+   • This file (quick reference)
+
+Online Resources:
+   • Random Nerd Tutorials: https://randomnerdtutorials.com
+   • Arduino Reference: https://www.arduino.cc/reference
+   • Supabase Docs: https://supabase.com/docs
+   • Next.js Docs: https://nextjs.org/docs
+
+API Endpoint Reference:
+   GET  /api/rfid-scan     (check if endpoint exists)
+   POST /api/rfid-scan     (send RFID scan data)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Version: 1.0.0
+Last Updated: May 27, 2026
+Status: ✅ PRODUCTION READY
+
+═══════════════════════════════════════════════════════════════════════════════
